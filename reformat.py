@@ -9,8 +9,8 @@ import requests,random,urllib.parse,os,sys
 custom_replaces = [("recorded","rec."),("Computer Science", "CS"), ("Mathematics","Maths"), ("Computer Systems","CompSys"),("Fundmentals of Programming", "FundsOfProg")]
 
 # mode can either be 'CGI' where the url is gotten via url params and data is retuned in the response,
-# or localReturn or localWrite, where the URL is passed in as an argument and the reformatted calendar is either returned or written as a file
-mode = 'CGI'
+# or localReturn or localWrite, where a URL or the path of a local file is passed in as an argument and the reformatted calendar is either returned or written as a file
+mode = 'local'
 # the file that the reformatted calendar will be saved to if in that mode
 filename = 'new.ics'
 if mode == 'CGI':
@@ -21,13 +21,17 @@ if mode == 'CGI':
 else:
     URL = sys.argv[1]
 
+# Anything that isn't a URL is treated as a local file. This is never done in CGI mode,
+# as it would let anyone read files from the server.
+is_local_file = mode != 'CGI' and not URL.lower().startswith(("http://", "https://"))
+
 def cust_replace(inString):
     for replaceSet in custom_replaces:
         inString = inString.replace(replaceSet[0],replaceSet[1])
     return inString
 
-with requests.get(URL) as urlhandle:
-    calendar = ical.Calendar.from_ical(urlhandle.text)
+with open(URL, encoding='utf-8') if is_local_file else requests.get(URL) as source:
+    calendar = ical.Calendar.from_ical(source.read() if is_local_file else source.text)
     for event in calendar.events:
         # Split the title into its fields, pretty jankily
         half = event["SUMMARY"].split(". ")
