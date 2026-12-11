@@ -2,6 +2,10 @@
 
 This is a simple python script that can either be used as a CGI script or simply to write an updated calendar into the same directory.
 
+To run it locally, set `mode` in the script to `localWrite` (saves to `new.ics`) or `localReturn` (prints the result), then pass it a URL or the path of an `.ics` file:
+
+`./reformat.py timetable.ics`
+
 It will extract the fields from the titles of the events in the calendar, allowing you to remove/reorder fields as you like. 
 It also has support for custom replacements, so that you can remove or shorten words in the event title.
 The program will also reformat the location field of the event.
